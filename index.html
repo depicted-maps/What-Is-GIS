@@ -1,19 +1,91 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Modern GIS</title>
-<style>
-html,body{margin:0;min-height:100%;background:#002033;}
-body{min-height:100vh;display:grid;place-items:center;}
-video{display:block;width:100%;max-height:100vh;object-fit:contain;background:#002033;}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modern GIS</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      background: #002033;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: #002033;
+      overflow: hidden;
+    }
+
+    main {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #002033;
+    }
+
+    #playback-error {
+      position: absolute;
+      margin: 0;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      padding: 24px;
+      text-align: center;
+      background: #002033;
+      color: #fff;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+
+    #playback-error[hidden] { display: none; }
+  </style>
 </head>
 <body>
-<video controls playsinline preload="metadata" aria-label="Modern GIS video">
-<source src="assets/Modern_GIS_Compressed.mp4#t=1.0" type="video/mp4">
-Your browser does not support HTML video.
-</video>
+  <main>
+    <video id="modern-gis" controls playsinline preload="auto" poster="assets/Modern_GIS_Poster.png"
+           aria-label="Modern GIS video">
+      <source src="assets/Modern_GIS_Compressed.mp4" type="video/mp4">
+      Your browser does not support HTML5 video.
+    </video>
+    <p id="playback-error" role="alert" hidden>
+      Unable to load the video. Check that the MP4 is in the same folder
+      as the poster inside the assets folder and that its filename matches.
+    </p>
+  </main>
+
+  <script>
+    const video = document.getElementById("modern-gis");
+    const errorMessage = document.getElementById("playback-error");
+    const sources = video.querySelectorAll("source");
+
+    function showError() {
+      errorMessage.hidden = false;
+    }
+
+    // Only show the message if all available sources fail.
+    sources[sources.length - 1].addEventListener("error", showError);
+    video.addEventListener("error", showError);
+    let initialized = false;
+    function initializeStart() {
+      if (initialized || video.readyState < 1) return;
+      initialized = true;
+      errorMessage.hidden = true;
+      video.currentTime = 1.000;
+    }
+    video.addEventListener("loadedmetadata", initializeStart);
+    initializeStart();
+  </script>
 </body>
 </html>
